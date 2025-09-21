@@ -51,6 +51,7 @@ export type CLIOptions = {
   port?: number;
   proxyBypass?: string;
   proxyServer?: string;
+  recordHarPath?: string;
   saveSession?: boolean;
   saveTrace?: boolean;
   secrets?: Record<string, string>;
@@ -197,6 +198,9 @@ export function configFromCLIOptions(cliOptions: CLIOptions): Config {
   if (cliOptions.ignoreHttpsErrors)
     contextOptions.ignoreHTTPSErrors = true;
 
+  if (cliOptions.recordHarPath)
+    contextOptions.recordHar = { path: cliOptions.recordHarPath, mode: 'minimal' };
+
   if (cliOptions.blockServiceWorkers)
     contextOptions.serviceWorkers = 'block';
 
@@ -265,6 +269,7 @@ function configFromEnv(): Config {
   options.port = numberParser(process.env.PLAYWRIGHT_MCP_PORT);
   options.proxyBypass = envToString(process.env.PLAYWRIGHT_MCP_PROXY_BYPASS);
   options.proxyServer = envToString(process.env.PLAYWRIGHT_MCP_PROXY_SERVER);
+  options.recordHarPath = envToString(process.env.PLAYWRIGHT_MCP_RECORD_HAR_PATH);
   options.saveTrace = envToBoolean(process.env.PLAYWRIGHT_MCP_SAVE_TRACE);
   options.secrets = dotenvFileLoader(process.env.PLAYWRIGHT_MCP_SECRETS_FILE);
   options.storageState = envToString(process.env.PLAYWRIGHT_MCP_STORAGE_STATE);
